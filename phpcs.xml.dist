@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="Scaluto">
+    <description>PSR-12 coding style for the Scaluto PHP SDK.</description>
+
+    <arg name="basepath" value="."/>
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+    <arg value="sp"/>
+
+    <file>src</file>
+    <file>tests</file>
+    <file>scripts</file>
+    <file>examples</file>
+
+    <rule ref="PSR12"/>
+
+    <!-- Doc comments routinely quote long docs/api.md prose and PHPDoc array
+         shapes; test fixtures are long literal arrays. Neither hurts
+         readability enough to be worth hard-wrapping, so this is a soft
+         (warning, not error) limit, well above PSR-12's base 120 — and the
+         `lint` Composer script sets phpcs' warning severity to 0 so this one
+         advisory sniff never fails CI. A genuine style error (a real PSR-12
+         violation, etc.) still fails the build. -->
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="150"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+    </rule>
+
+    <!-- scripts/*.php are deliberately executable entry points: they
+         declare helper functions AND run top-level logic by design. -->
+    <rule ref="PSR1.Files.SideEffects">
+        <exclude-pattern>scripts/*</exclude-pattern>
+    </rule>
+</ruleset>

@@ -1,0 +1,66 @@
+name: Tag release
+
+# Deliberately NOT triggered by push, merge, or any schedule — the only
+# trigger is a maintainer running this workflow by hand from the Actions
+# tab (or `gh workflow run tag-release.yml -f version=0.2.0`). Nothing in
+# this repository ever creates a tag or GitHub Release automatically.
+#
+# This workflow does not publish to Packagist. It creates and pushes a git
+# tag and a GitHub Release; Packagist's own webhook (configured separately,
+# once, on the package's Packagist settings page — not part of this repo
+# or this workflow) is what then picks up the new tag and publishes the
+# version. See CONTRIBUTING.md#versioning-and-releases.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to tag, without the leading "v" (e.g. 0.2.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, json, mbstring
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Validate the version appears in CHANGELOG.md
+        run: grep -qF "[${{ github.event.inputs.version }}]" CHANGELOG.md
+
+      - name: Run the full test and quality suite before tagging anything
+        run: |
+          composer lint
+          composer stan
+          composer test
+
+      - name: Create and push the tag
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${VERSION}" -m "v${VERSION}"
+          git push origin "v${VERSION}"
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          gh release create "v${VERSION}" \
+            --title "v${VERSION}" \
+            --generate-notes

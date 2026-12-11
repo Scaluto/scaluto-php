@@ -1,0 +1,55 @@
+{
+    "name": "scaluto/scaluto",
+    "description": "Official PHP SDK for the Scaluto API — render images from templates, generate documents, manage templates and assets, run workflows and bulk jobs, and subscribe to webhooks.",
+    "keywords": ["scaluto", "image-generation", "image-rendering", "templates", "api", "sdk", "pdf"],
+    "homepage": "https://scaluto.com/docs",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Scaluto",
+            "email": "support@scaluto.com",
+            "homepage": "https://scaluto.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Scaluto/scaluto-php/issues",
+        "source": "https://github.com/Scaluto/scaluto-php",
+        "docs": "https://scaluto.com/docs"
+    },
+    "require": {
+        "php": "^8.1",
+        "ext-json": "*",
+        "ext-curl": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "phpstan/phpstan": "^1.11",
+        "squizlabs/php_codesniffer": "^3.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Scaluto\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Scaluto\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-text",
+        "lint": "phpcs --warning-severity=0",
+        "lint:fix": "phpcbf",
+        "stan": "phpstan analyse",
+        "generate:types": "php scripts/generate-types.php",
+        "spec:sync-check": "php scripts/check-spec-sync.php"
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

@@ -1,0 +1,17 @@
+/vendor/
+# This is a library, not an application: composer.lock is intentionally not
+# committed (consumers resolve their own dependency versions against the
+# constraints in composer.json). See CONTRIBUTING.md.
+/composer.lock
+/.phpunit.cache/
+/.phpunit.result.cache
+/.phpstan-cache/
+/build/
+/coverage/
+.phpunit.cache
+*.log
+.DS_Store
+.env
+.env.local
+.idea/
+.vscode/
